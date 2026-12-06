@@ -1,0 +1,74 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  // Tanpa ini, generator "prisma-client" (Prisma 7) memilih format ESM
+  // secara default dan memakai `import.meta.url` di kode yang
+  // dihasilkan -- tsc dengan target CommonJS (lihat tsconfig.json)
+  // tidak bisa menerjemahkan import.meta ke CJS (tidak ada
+  // padanannya), menghasilkan "SyntaxError: Cannot use 'import.meta'
+  // outside a module" saat benar-benar dijalankan lewat
+  // `node dist/server.js`. Ketahuan lewat docker compose up yang
+  // sesungguhnya (lihat docs/tutorial/07-containerization-docker.md).
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum Role {
+  MAHASISWA
+  ADMIN
+}
+
+enum StatusReservasi {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+model User {
+  id           Int           @id @default(autoincrement())
+  nama         String
+  email        String        @unique
+  passwordHash String        @map("password_hash")
+  role         Role          @default(MAHASISWA)
+  createdAt    DateTime      @default(now()) @map("created_at")
+  reservasi    Reservasi[]
+
+  @@map("users")
+}
+
+model Ruang {
+  id           Int           @id @default(autoincrement())
+  nama         String
+  lokasi       String
+  kapasitas    Int
+  statusAktif  Boolean       @default(true) @map("status_aktif")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  reservasi    Reservasi[]
+
+  @@map("ruang")
+}
+
+model Reservasi {
+  id            Int              @id @default(autoincrement())
+  userId        Int              @map("user_id")
+  ruangId       Int              @map("ruang_id")
+  tanggal       DateTime         @db.Date
+  jamMulai      DateTime         @map("jam_mulai")
+  jamSelesai    DateTime         @map("jam_selesai")
+  tujuan        String
+  status        StatusReservasi  @default(PENDING)
+  kodeCheckin   String?          @unique @map("kode_checkin")
+  waktuCheckin  DateTime?        @map("waktu_checkin")
+  catatanAdmin  String?          @map("catatan_admin")
+  createdAt     DateTime         @default(now()) @map("created_at")
+
+  user          User             @relation(fields: [userId], references: [id])
+  ruang         Ruang            @relation(fields: [ruangId], references: [id])
+
+  @@index([ruangId, tanggal])
+  @@map("reservasi")
+}

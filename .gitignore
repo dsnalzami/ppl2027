@@ -1,0 +1,14 @@
+# Secret sungguhan -- jangan pernah dikomit
+.env
+backend/.env
+backend/.env.test
+
+# Dependencies dan hasil build
+node_modules/
+dist/
+
+# OS/editor
+.DS_Store
+
+# Kode hasil generate Prisma (dibuat ulang otomatis oleh `prisma generate`)
+backend/src/generated/

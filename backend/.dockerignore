@@ -1,0 +1,8 @@
+node_modules
+dist
+tests
+.env
+.env.test
+src/generated
+npm-debug.log
+*.tar.gz
